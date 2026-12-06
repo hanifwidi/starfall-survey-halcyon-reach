@@ -1,0 +1,26 @@
+/* Starfall Survey — a dark star map that fills the window, no scrolling. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #04060f; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { width: min(100vw, calc(100vh * 1280 / 480)); }
+#game {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #070a16;
+  cursor: crosshair;
+}
+#selftest {
+  color: #93a1bd;
+  font-size: 12px;
+  padding: 6px 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#selftest:empty { display: none; }
