@@ -1,11 +1,11 @@
-// Starfall Survey — synthesised WebAudio sounds. No audio files, no network.
-// The context is created on the first user gesture, as browsers require.
+// Starfall Survey — synthesized WebAudio SFX. No audio files, no network.
+// The AudioContext is created lazily on the first user gesture.
 
 let ctx = null;
 let muted = false;
 
 export function setMuted(value) {
-  muted = value;
+  muted = Boolean(value);
 }
 
 export function isMuted() {
@@ -22,7 +22,7 @@ function audio() {
   return ctx;
 }
 
-function tone(freq, seconds, type = 'sine', gain = 0.12, when = 0) {
+function tone(freq, seconds, type = 'sine', gain = 0.11, when = 0) {
   if (muted) return;
   const ac = audio();
   if (!ac) return;
@@ -46,16 +46,25 @@ export function playClick() {
 
 export function playScanStart() {
   tone(520, 0.12, 'sine', 0.1);
-  tone(780, 0.12, 'sine', 0.08, 0.09);
+  tone(780, 0.14, 'sine', 0.08, 0.09);
 }
 
 export function playSurveyDone() {
-  [523, 659, 784, 1047].forEach((freq, i) => tone(freq, 0.22, 'triangle', 0.1, i * 0.09));
+  [523, 659, 784, 1047].forEach((freq, i) => tone(freq, 0.22, 'triangle', 0.1, i * 0.085));
+}
+
+export function playSignalLock() {
+  [392, 494, 587, 880, 1175].forEach((freq, i) => tone(freq, 0.28, 'sine', 0.095, i * 0.095));
 }
 
 export function playDock() {
   tone(220, 0.15, 'sine', 0.1);
-  tone(330, 0.2, 'sine', 0.1, 0.1);
+  tone(330, 0.2, 'sine', 0.09, 0.1);
+}
+
+export function playRefuelFull() {
+  tone(440, 0.12, 'triangle', 0.09);
+  tone(660, 0.18, 'triangle', 0.09, 0.1);
 }
 
 export function playWin() {
@@ -72,9 +81,9 @@ export function playThrustTick() {
   if (muted) return;
   const ac = audio();
   if (!ac) return;
-  const buffer = ac.createBuffer(1, ac.sampleRate * 0.08, ac.sampleRate);
+  const buffer = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.08), ac.sampleRate);
   const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * 0.05;
+  for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * 0.045;
   const src = ac.createBufferSource();
   src.buffer = buffer;
   const filter = ac.createBiquadFilter();

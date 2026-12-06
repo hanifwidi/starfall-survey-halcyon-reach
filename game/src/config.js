@@ -1,8 +1,22 @@
-// Starfall Survey — every tuning number, colour and world fact in one place.
-// The playfield is a fixed 1280x480 logical area; the renderer scales it to
-// the window, so no rule below depends on the screen size.
+// Starfall Survey — every tuning number, color, layout bound, and world fact
+// in one place. The playfield is a fixed 1280x480 logical canvas; the renderer
+// scales it cleanly to the viewport, so rules never depend on screen size.
 
 export const FIELD = { width: 1280, height: 480 };
+
+export const LAYOUT = {
+  topBar: 46,
+  bottomBar: 40,
+  logX: 954,
+  logW: 312,
+  logY: 54,
+  logH: 378,
+  /** Playable star-map bounds so the ship never flies under HUD bars or the log. */
+  minX: 24,
+  maxX: 932,
+  minY: 64,
+  maxY: 422,
+};
 
 /** The simulation's fixed step, in seconds: 60 updates a second. */
 export const STEP = 1 / 60;
@@ -16,102 +30,109 @@ export const SHIP = {
   maxSpeed: 235,
   /** Velocity retained per second of coasting (drift): 1 means no drag. */
   drag: 0.92,
-  /** Start docked just clear of Meridian Gate. */
-  startX: 148,
-  startY: 240,
+  /** Start docked right beside Meridian Gate, clear of the hub ring. */
+  startX: 158,
+  startY: 248,
 };
 
 export const FUEL = {
   start: 100,
   max: 100,
   /** Fuel burned per second of full thrust. */
-  thrustPerSecond: 5.0,
+  thrustPerSecond: 11.5,
   /** Fuel burned per second while a survey runs. */
-  surveyPerSecond: 0.8,
+  surveyPerSecond: 1.25,
   /** Fuel restored per second while docked at Meridian Gate. */
-  refuelPerSecond: 45,
-  /** Distance from the Gate's centre inside which the ship is docked. */
-  dockRange: 72,
+  refuelPerSecond: 48,
+  /** Distance from the Gate's center inside which the ship is docked. */
+  dockRange: 74,
+  /** Threshold below which the low-fuel alert activates. */
+  lowThreshold: 25,
 };
 
-/** How close the ship must be to a world's centre to survey it. */
+/** How close the ship must be to a world's center to survey it. */
 export const SURVEY_RANGE = 78;
 
 /**
- * The five survey sites. Order is the order a good route visits them;
- * the Shroud stays an "unknown signal" until three sites are surveyed.
- * yield: { resource, amount } collected when its survey completes.
+ * The five survey sites. Layout guarantees every label, target ring, and scan
+ * arc clears both the HUD bars and the Captain's Log panel.
+ * The Shroud stays an "unknown signal" until three sites are surveyed.
  */
 export const WORLDS = [
   {
     id: 'thalassa',
     name: 'THALASSA',
     kind: 'Ocean Moon',
-    x: 330,
-    y: 118,
-    radius: 30,
-    colours: ['#7fe3d4', '#2a9d8f', '#136f63'],
+    x: 318,
+    y: 148,
+    radius: 29,
+    labelPos: 'top',
+    colors: ['#8ef0e2', '#269e90', '#0e5854'],
     resource: 'Water Ice',
     resourceShort: 'H2O',
     amount: 40,
     surveySeconds: 3,
-    blurb: 'Subsurface ocean detected. Ice cores rich in volatiles.',
+    blurb: 'Subsurface ocean confirmed. Ice cores gleam with trapped volatiles.',
   },
   {
     id: 'kharos',
     name: 'KHAROS',
     kind: 'Desert Planet',
-    x: 430,
-    y: 332,
-    radius: 34,
-    colours: ['#f2b27a', '#d97b3f', '#8a4a1f'],
+    x: 416,
+    y: 330,
+    radius: 33,
+    labelPos: 'bottom',
+    colors: ['#f7be86', '#d97638', '#7d3e18'],
     resource: 'Titanium',
     resourceShort: 'Ti',
     amount: 35,
     surveySeconds: 4,
-    blurb: 'Dune seas hide shallow titanium veins. Easy digging.',
+    blurb: 'Rust-red dunes conceal shallow titanium veins. Clean extraction.',
   },
   {
     id: 'zephra',
     name: 'ZEPHRA',
     kind: 'Gas Giant',
-    x: 648,
-    y: 132,
-    radius: 40,
-    colours: ['#c9a7f5', '#8a5fd0', '#4d2a86'],
+    x: 612,
+    y: 154,
+    radius: 36,
+    labelPos: 'top',
+    colors: ['#d4b8ff', '#865ad1', '#422078'],
     resource: 'Helium-3',
     resourceShort: 'He-3',
     amount: 45,
     surveySeconds: 4,
-    blurb: 'Upper clouds thick with Helium-3. Scoop carefully.',
+    blurb: 'Upper cloud bands run rich with Helium-3. Skim scoops full.',
   },
   {
     id: 'nivea',
     name: 'NIVEA',
     kind: 'Ice World',
-    x: 762,
-    y: 332,
-    radius: 28,
-    colours: ['#e8f4ff', '#9fc6e8', '#5d8fb8'],
+    x: 716,
+    y: 334,
+    radius: 27,
+    labelPos: 'bottom',
+    colors: ['#eef7ff', '#93c2ea', '#4a7ba8'],
     resource: 'Xenocrystals',
     resourceShort: 'Xe',
     amount: 30,
     surveySeconds: 5,
-    blurb: 'Crystal fields sing on the long-range band. Rare lattice.',
+    blurb: 'Crystalline ridges hum on the deep band. Rare resonant lattice.',
   },
   {
     id: 'shroud',
     name: 'THE SHROUD',
-    kind: 'Unknown Signal',
-    x: 872,
-    y: 205,
-    radius: 26,
-    colours: ['#b9a7ff', '#7a5cff', '#3d2a99'],
+    kind: 'Anomaly',
+    x: 842,
+    y: 218,
+    radius: 25,
+    labelPos: 'top',
+    colors: ['#d0beff', '#7c5cff', '#2d1c7a'],
     resource: 'Ancient Relic',
     resourceShort: 'Relic',
     amount: 1,
     surveySeconds: 6,
-    blurb: 'Something old is buried in the nebula. It is waiting.',
+    blurb: 'A vaulted beacon hums beneath the veil. Older than our charts.',
     hiddenUntilSurveys: 3,
   },
 ];
@@ -120,34 +141,49 @@ export const HOME = {
   id: 'home',
   name: 'MERIDIAN GATE',
   kind: 'Home Station',
-  x: 92,
-  y: 240,
+  x: 102,
+  y: 248,
   radius: 22,
+  labelPos: 'top',
 };
 
 export const PALETTE = {
-  space: '#070a16',
-  spaceEdge: '#0d1330',
+  space: '#060914',
+  spaceEdge: '#0e1535',
   star: '#ffffff',
-  starDim: '#8fa3c8',
-  nebulaA: 'rgba(122, 92, 255, 0.10)',
-  nebulaB: 'rgba(62, 198, 184, 0.08)',
-  panel: 'rgba(10, 16, 34, 0.86)',
-  panelEdge: '#2a3a5f',
-  text: '#eef1f5',
-  muted: '#93a1bd',
+  starWarm: '#ffe6b8',
+  starCool: '#cfe3ff',
+  starDim: '#8da3ca',
+  nebulaA: 'rgba(128, 94, 255, 0.13)',
+  nebulaB: 'rgba(56, 204, 190, 0.10)',
+  nebulaC: 'rgba(214, 102, 186, 0.08)',
+  panel: 'rgba(9, 15, 33, 0.90)',
+  panelCard: 'rgba(8, 13, 29, 0.94)',
+  panelEdge: '#2c3e68',
+  panelEdgeHi: '#486299',
+  text: '#f0f3f8',
+  muted: '#94a4c2',
   accent: '#ffd166',
   fuel: '#4fc3f7',
   fuelLow: '#ff6b5e',
   good: '#7fe3a8',
-  ship: '#e8ecf4',
+  ship: '#ecf0f8',
+  shipShade: '#a6b6d4',
   shipAccent: '#ffd166',
   scan: '#7fe3d4',
-  route: 'rgba(238, 241, 245, 0.28)',
+  route: 'rgba(220, 232, 255, 0.30)',
   target: '#ffd166',
 };
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
-/** Log lines, newest last; the panel shows the last few. */
-export const LOG_MAX = 6;
+/** Log lines retained in memory; the panel displays the newest ones cleanly. */
+export const LOG_MAX = 8;
+
+/** Shared clickable UI hitboxes (logical 1280x480 canvas coordinates). */
+export const UI_RECTS = {
+  muteBtn: { x: 1184, y: 10, w: 82, h: 26 },
+  launchBtn: { x: 490, y: 344, w: 300, h: 42 },
+  winReplayBtn: { x: 520, y: 344, w: 240, h: 42 },
+  failReplayBtn: { x: 520, y: 318, w: 240, h: 42 },
+};
