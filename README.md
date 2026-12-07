@@ -1,5 +1,9 @@
 # Starfall Survey — Chart the Halcyon Reach
 
+[![make.fun bounty](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/hanifwidi/starfall-survey-halcyon-reach/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/hanifwidi/starfall-survey-halcyon-reach/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+
 A space exploration game for the make.fun bounty
 `best-space-exploration-game-20261204-1200` (pot $175 shared by the top 50;
 1st place $35, 2nd $20, 3rd $14).
